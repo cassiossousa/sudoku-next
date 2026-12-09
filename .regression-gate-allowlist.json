@@ -1,0 +1,17 @@
+[
+  {
+    "path": "orchestrators/script-plan-jobs.mjs",
+    "reason": "Vendored canonical dev-standards content (.standards submodule, drift-gated); upstream has no dedicated spec - covered indirectly by script-orchestrator.spec.mjs.",
+    "scope": "test-mapping"
+  },
+  {
+    "path": "scripts/chunk-files.mjs",
+    "reason": "Vendored canonical dev-standards content (.standards submodule, drift-gated); upstream ships no dedicated spec for this helper.",
+    "scope": "test-mapping"
+  },
+  {
+    "path": "scripts/vocabulary-ast.mjs",
+    "reason": "Vendored canonical dev-standards content (.standards submodule, drift-gated); upstream covers it through check-vocabulary.spec.mjs.",
+    "scope": "test-mapping"
+  }
+]

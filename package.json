@@ -9,11 +9,15 @@
   "homepage": "https://sudoku-next-neon.vercel.app/",
   "scripts": {
     "build": "next build",
+    "check-standards-drift": "node .standards/sync/sync-standards.mjs check",
     "dev": "next dev",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint-staged": "lint-staged",
     "prettier": "prettier --write .",
     "prettier:check": "prettier --check .",
+    "prepare": "husky",
+    "standards:sync": "node .standards/sync/sync-standards.mjs apply",
     "start": "next start",
     "test": "jest --runInBand --verbose",
     "test:cov": "jest --runInBand --coverage",
@@ -23,8 +27,11 @@
     "ts-unused-exports": "npx knip --include exports,types,nsExports,nsTypes",
     "tsc": "tsc --noEmit",
     "unimported": "npx knip --production --dependencies --files",
-    "prepare": "husky install",
-    "pre-commit": "lint-staged"
+    "verify": "node scripts/verify-all.mjs --parallel --keep-going",
+    "verify-agent": "node scripts/verify-all.mjs --suite agent",
+    "verify-all": "node scripts/verify-all.mjs --parallel --keep-going",
+    "verify-pre-commit": "node scripts/verify-pre-commit.mjs",
+    "verify-pre-push": "node scripts/verify-all.mjs --suite push"
   },
   "dependencies": {
     "next": "16.3.8",
@@ -32,6 +39,9 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@tailwindcss/typography": "0.5.19",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "7.0.1",
@@ -49,21 +59,14 @@
     "jest-environment-jsdom": "30.3.0",
     "jiti": "2.6.1",
     "lint-staged": "^15.2.11",
+    "oxlint": "1.95.0",
     "postcss": "8.5.8",
     "prettier": "3.8.1",
+    "secretlint": "14.1.0",
     "tailwindcss": "3.4.19",
     "ts-jest": "29.4.6",
     "ts-node": "10.9.2",
     "typescript": "5.9.3",
     "typescript-eslint": "8.57.0"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,jsx}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{json,md,yml,yaml}": [
-      "prettier --write"
-    ]
   }
 }

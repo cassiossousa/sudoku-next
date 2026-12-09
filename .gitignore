@@ -40,3 +40,6 @@ next-env.d.ts
 
 # Dist files
 dist/
+
+# hook artifacts
+.pre-commit-failed.log
