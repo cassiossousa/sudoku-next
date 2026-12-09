@@ -10,6 +10,17 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // Vendored dev-standards infrastructure is canonical upstream content:
+    '.standards/**',
+    'scripts/**',
+    'orchestrators/**',
+    '.agents/**',
+    '.devin/**',
+    '.husky/**',
+    'lint-staged.config.mjs',
+    'commitlint.config.mjs',
+    'standards.config.json',
+    'coverage/**',
   ]),
   {
     // Apply max-lines rule to TypeScript/JavaScript files only (exclude Markdown)

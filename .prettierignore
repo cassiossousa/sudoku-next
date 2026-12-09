@@ -8,3 +8,14 @@ README.md
 LICENSE.md
 package.json
 package-lock.json
+
+# Vendored dev-standards content - canonical upstream bytes, drift-gated.
+.standards/
+scripts/
+orchestrators/
+.husky/
+.devin/
+.agents/
+lint-staged.config.mjs
+commitlint.config.mjs
+standards.config.json
