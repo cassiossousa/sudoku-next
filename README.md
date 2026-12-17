@@ -22,6 +22,8 @@ highlights:
   - Algorithm performance optimization
 ---
 
+[English](README.md) | [Português (pt-BR)](README.pt-BR.md)
+
 # Sudoku Next
 
 A sophisticated Sudoku web application built with Next.js and TypeScript, featuring advanced solving algorithms and a clean, interactive interface.
