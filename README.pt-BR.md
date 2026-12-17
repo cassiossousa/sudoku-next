@@ -11,11 +11,11 @@ technologies:
   - Tailwind CSS
   - Jest
 summary:
-  - Aplicação web avançada de Sudoku com algoritmos duplos de resolução
+  - Aplicação web avançada de Sudoku com dois algoritmos de resolução
   - Implementa solvers single-guess e backtracking com rastreamento de passos
   - Arquitetura type-safe com cobertura abrangente de testes
 highlights:
-  - Algoritmos duplos de resolução (single-guess e backtracking)
+  - Dois algoritmos de resolução (single-guess e backtracking)
   - Implementação completa em TypeScript com interfaces
   - Suíte abrangente de testes Jest
   - Rastreamento e visualização de passos do solver
@@ -40,7 +40,7 @@ A aplicação demonstra padrões avançados de TypeScript, pensamento algorítmi
 ## Funcionalidades
 
 - **Tabuleiro de Sudoku Interativo**: grade 9x9 com segmentação correta de caixas 3x3
-- **Algoritmos Duplos de Resolução**:
+- **Dois Algoritmos de Resolução**:
   - Resolução rápida single-guess para puzzles fáceis
   - Algoritmo completo de backtracking para puzzles complexos
 - **Arquitetura Type-Safe**: implementação completa em TypeScript com interfaces e classes

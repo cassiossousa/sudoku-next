@@ -11,11 +11,11 @@ technologies:
   - Tailwind CSS
   - Jest
 summary:
-  - Advanced Sudoku web application with dual solving algorithms
+  - Advanced Sudoku web application with two solving algorithms
   - Implements single-guess and backtracking solvers with step tracking
   - Type-safe architecture with comprehensive test coverage
 highlights:
-  - Dual solving algorithms (single-guess & backtracking)
+  - Two solving algorithms (single-guess & backtracking)
   - Complete TypeScript implementation with interfaces
   - Comprehensive Jest test suite
   - Solver step tracking and visualization
@@ -40,7 +40,7 @@ The application demonstrates advanced TypeScript patterns, algorithmic thinking,
 ## Features
 
 - **Interactive Sudoku Board**: 9x9 grid with proper 3x3 box segmentation
-- **Dual Solving Algorithms**:
+- **Two Solving Algorithms**:
   - Fast single-guess solving for easy puzzles
   - Complete backtracking algorithm for complex puzzles
 - **Type-Safe Architecture**: Full TypeScript implementation with interfaces and classes
