@@ -15,11 +15,10 @@ summary:
   - Implements single-guess and backtracking solvers with step tracking
   - Type-safe architecture with comprehensive test coverage
 highlights:
-  - Two solving algorithms (single-guess & backtracking)
-  - Complete TypeScript implementation with interfaces
-  - Comprehensive Jest test suite
+  - Constraint-propagation solver with human techniques and backtracking
   - Solver step tracking and visualization
-  - Algorithm performance optimization
+  - Jest suite covering solver, generator, state, and UI
+  - Seed-based generator with transformation variations
 ---
 
 [English](README.md) | [Português (pt-BR)](README.pt-BR.md)
