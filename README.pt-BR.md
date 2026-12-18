@@ -8,7 +8,7 @@ technologies:
   - Next.js
   - TypeScript
   - React
-  - Tailwind CSS
+  - Tailwind
   - Jest
 summary:
   - Aplicação web avançada de Sudoku com dois algoritmos de resolução
