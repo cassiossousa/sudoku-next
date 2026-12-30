@@ -1,4 +1,4 @@
-import { SeedBasedGenerator, type Difficulty } from './core/generator/seed-based';
+import { type Difficulty, generatePuzzle } from './core/generator/seed-based';
 
 /**
  * Sudoku Game Library
@@ -47,7 +47,7 @@ const SEED_SOLUTIONS: number[][][] = [
 
 export function getRandomGameByDifficulty(difficulty: Difficulty): Game {
   const seed = SEED_SOLUTIONS[Math.floor(Math.random() * SEED_SOLUTIONS.length)];
-  const grid = SeedBasedGenerator.generatePuzzle(seed, difficulty);
+  const grid = generatePuzzle(seed, difficulty);
 
   return { difficulty, grid };
 }

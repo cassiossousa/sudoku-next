@@ -1,4 +1,4 @@
-import { SeedBasedGenerator } from './seed-based';
+import { generateFromSeed, generatePuzzle } from './seed-based';
 
 /**
  * Seed-Based Generator Tests
@@ -7,7 +7,7 @@ import { SeedBasedGenerator } from './seed-based';
  * by applying rotations, shuffles, and digit swaps to seed solutions.
  * The generator removes cells based on difficulty to create playable puzzles.
  */
-describe('SeedBasedGenerator', () => {
+describe('seed-based generator', () => {
   const validSeed = [
     [5, 3, 4, 6, 7, 8, 9, 1, 2],
     [6, 7, 2, 1, 9, 5, 3, 4, 8],
@@ -22,7 +22,7 @@ describe('SeedBasedGenerator', () => {
 
   describe('generatePuzzle()', () => {
     it('generates a puzzle with the requested difficulty', () => {
-      const puzzle = SeedBasedGenerator.generatePuzzle(validSeed, 'easy');
+      const puzzle = generatePuzzle(validSeed, 'easy');
 
       expect(puzzle).toHaveLength(9);
       expect(puzzle.every((row) => row.length === 9)).toBe(true);
@@ -37,13 +37,13 @@ describe('SeedBasedGenerator', () => {
       ];
 
       for (const difficulty of difficulties) {
-        const puzzle = SeedBasedGenerator.generatePuzzle(validSeed, difficulty);
+        const puzzle = generatePuzzle(validSeed, difficulty);
         expect(puzzle).toHaveLength(9);
       }
     });
 
     it('removes cells to create empty spaces', () => {
-      const puzzle = SeedBasedGenerator.generatePuzzle(validSeed, 'easy');
+      const puzzle = generatePuzzle(validSeed, 'easy');
       const filledCells = puzzle.flat().filter((cell) => cell !== 0).length;
 
       expect(filledCells).toBeLessThan(81);
@@ -53,7 +53,7 @@ describe('SeedBasedGenerator', () => {
 
   describe('generateFromSeed()', () => {
     it('returns a valid 9x9 grid', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed);
+      const result = generateFromSeed(validSeed);
 
       expect(result).toHaveLength(9);
       expect(result.every((row) => row.length === 9)).toBe(true);
@@ -61,25 +61,25 @@ describe('SeedBasedGenerator', () => {
 
     it('does not modify the original seed', () => {
       const originalSeed = validSeed.map((row) => [...row]);
-      SeedBasedGenerator.generateFromSeed(validSeed);
+      generateFromSeed(validSeed);
 
       expect(validSeed).toEqual(originalSeed);
     });
 
     it('applies rotation by default', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, { rotations: 1 });
+      const result = generateFromSeed(validSeed, { rotations: 1 });
 
       expect(result[0][0]).toBe(validSeed[8][0]);
     });
 
     it('applies multiple rotations', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, { rotations: 2 });
+      const result = generateFromSeed(validSeed, { rotations: 2 });
 
       expect(result[0][0]).toBe(validSeed[8][8]);
     });
 
     it('shuffles row groups when configured', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, {
+      const result = generateFromSeed(validSeed, {
         shuffleRowGroups: true,
       });
 
@@ -88,7 +88,7 @@ describe('SeedBasedGenerator', () => {
     });
 
     it('shuffles column groups when configured', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, {
+      const result = generateFromSeed(validSeed, {
         shuffleColGroups: true,
       });
 
@@ -97,7 +97,7 @@ describe('SeedBasedGenerator', () => {
     });
 
     it('shuffles individual rows when configured', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, {
+      const result = generateFromSeed(validSeed, {
         shuffleRows: true,
       });
 
@@ -106,7 +106,7 @@ describe('SeedBasedGenerator', () => {
     });
 
     it('shuffles individual columns when configured', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, {
+      const result = generateFromSeed(validSeed, {
         shuffleCols: true,
       });
 
@@ -115,7 +115,7 @@ describe('SeedBasedGenerator', () => {
     });
 
     it('swaps digits when configured', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, {
+      const result = generateFromSeed(validSeed, {
         swapDigits: true,
       });
 
@@ -124,7 +124,7 @@ describe('SeedBasedGenerator', () => {
     });
 
     it('handles empty config gracefully', () => {
-      const result = SeedBasedGenerator.generateFromSeed(validSeed, {});
+      const result = generateFromSeed(validSeed, {});
 
       expect(result).toHaveLength(9);
     });
