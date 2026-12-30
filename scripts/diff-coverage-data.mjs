@@ -1,15 +1,16 @@
-// Coverage artifact -> per-file executable-line hit data for
+// Coverage artifact -> per-file coverage summaries for
 // check-diff-coverage.mjs. Two producers, one normalized shape
-// Map<repoRel, { exec: Set<line>, covered: Set<line> }> where a line is
-// "executable" when a statement/range covers it and "covered" when that
-// statement/range ran at least once.
+// Map<repoRel, { lines: {covered,total}, branches: {covered,total}|null }>:
 //
 //   - jest coverage-final.json (istanbul): statementMap + per-statement
-//     hit counts, one file per workspace under apps/*/coverage and
+//     hit counts for lines, branchMap + per-branch-path counts for
+//     branches, one file per workspace under apps/*/coverage and
 //     packages/*/coverage.
 //   - node --test NODE_V8_COVERAGE JSON (scripts/*.mjs run by
 //     run-scripts-coverage.mjs, including gate scripts spawned via
 //     spawnSync): V8 block-coverage ranges converted to line hits.
+//     V8 has no branch data, so script/orchestrator summaries carry
+//     branches: null and the gate compares lines only.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,15 @@ import { gateConfig } from './gate-config.mjs';
 
 function emptyHits() {
   return { exec: new Set(), covered: new Set() };
+}
+
+// hits is { exec: Set<line>, covered: Set<line> }; a line counts once no
+// matter how many statements span it.
+export function summarizeHits(hits) {
+  return {
+    lines: { covered: hits.covered.size, total: hits.exec.size },
+    branches: null,
+  };
 }
 
 function locLine(node) {
@@ -50,6 +60,28 @@ function istanbulFileHits(entry) {
   return hits;
 }
 
+// Each entry in branchMap.locations is one branch path; b[id] holds the
+// per-path hit counts in the same order. A path counts as covered when
+// its count is > 0.
+function istanbulBranchCounts(entry) {
+  const { b = {} } = entry;
+  let covered = 0;
+  let total = 0;
+  for (const counts of Object.values(b)) {
+    for (const count of counts) {
+      total += 1;
+      if (count > 0) covered += 1;
+    }
+  }
+  return { covered, total };
+}
+
+function istanbulFileSummary(entry) {
+  const summary = summarizeHits(istanbulFileHits(entry));
+  summary.branches = istanbulBranchCounts(entry);
+  return summary;
+}
+
 function workspaceCoverageFiles(topDir) {
   if (!existsSync(topDir)) return [];
   return readdirSync(topDir, { withFileTypes: true })
@@ -60,29 +92,47 @@ function workspaceCoverageFiles(topDir) {
     .filter((file) => existsSync(file));
 }
 
-function coverageJsonFiles(root) {
-  const configured = gateConfig().diffCoverage?.coverageWorkspaceDirs;
+// Workspaces (top/<name>) that contain at least one wanted rel. Rels
+// outside the configured tops contribute nothing.
+function wantedWorkspaces(wanted, tops) {
+  const workspaces = new Set();
+  for (const rel of wanted) {
+    const [top, name] = rel.split('/');
+    if (tops.includes(top) && name) workspaces.add(`${top}/${name}`);
+  }
+  return workspaces;
+}
+
+function coverageJsonFiles(root, wanted = null) {
+  const configured = gateConfig(root).diffCoverage?.coverageWorkspaceDirs;
   const tops = Array.isArray(configured) ? configured : ['apps', 'packages'];
+  if (wanted !== null) {
+    const workspaces = wantedWorkspaces(wanted, tops);
+    if (workspaces.size === 0) return [];
+    return [...workspaces]
+      .map((ws) => path.join(root, ws, 'coverage', 'coverage-final.json'))
+      .filter((file) => existsSync(file));
+  }
   return tops.flatMap((top) => workspaceCoverageFiles(path.join(root, top)));
 }
 
-function mergeIstanbulFile(hits, root, abs, entry) {
-  const rel = path.relative(root, abs).split(path.sep).join('/');
-  hits.set(rel, istanbulFileHits(entry));
-}
-
-function mergeCoverageJson(hits, root, file) {
+function mergeCoverageJson(hits, root, file, wanted) {
   const raw = JSON.parse(readFileSync(file, 'utf8'));
   for (const [abs, entry] of Object.entries(raw.files ?? raw)) {
-    mergeIstanbulFile(hits, root, abs, entry);
+    const rel = path.relative(root, abs).split(path.sep).join('/');
+    if (wanted !== null && !wanted.has(rel)) continue;
+    hits.set(rel, istanbulFileSummary(entry));
   }
 }
 
 // Jest emits coverage-final.json per workspace; keys are absolute paths.
-export function istanbulCoverage(root) {
+// `wanted` (Set of repo-rel paths) scopes both which workspace artifacts
+// are opened and which entries are summarized - callers checking a small
+// diff never pay to parse unrelated workspaces.
+export function istanbulSummaries(root, wanted = null) {
   const hits = new Map();
-  for (const file of coverageJsonFiles(root)) {
-    mergeCoverageJson(hits, root, file);
+  for (const file of coverageJsonFiles(root, wanted)) {
+    mergeCoverageJson(hits, root, file, wanted);
   }
   return hits;
 }
@@ -101,16 +151,32 @@ function isFileUrl(entry) {
   return typeof entry.url === 'string' && entry.url.startsWith('file://');
 }
 
-function v8EntriesOf(file) {
-  const raw = JSON.parse(readFileSync(file, 'utf8'));
+function v8EntriesOf(text) {
+  const raw = JSON.parse(text);
   // Node writes either a bare array or { result: [...], timestamp }.
   return Array.isArray(raw) ? raw : (raw.result ?? []);
 }
 
-function mergeV8File(index, file) {
-  for (const entry of v8EntriesOf(file)) {
+// `wanted` = { hrefs: Set<string>, abs: Set<string> }: the file text is
+// scanned for a wanted file:// URL before JSON.parse runs, so artifacts
+// that cannot contain wanted entries are never parsed. Parsed entries are
+// then kept only for wanted absolute paths.
+function mergeV8File(index, file, wanted) {
+  const text = readFileSync(file, 'utf8');
+  if (wanted !== null) {
+    let hit = false;
+    for (const href of wanted.hrefs) {
+      if (text.includes(href)) {
+        hit = true;
+        break;
+      }
+    }
+    if (!hit) return;
+  }
+  for (const entry of v8EntriesOf(text)) {
     if (!isFileUrl(entry)) continue;
     const abs = fileURLToPath(entry.url);
+    if (wanted !== null && !wanted.abs.has(abs)) continue;
     const ranges = entryRanges(entry);
     if (ranges.length === 0) continue;
     // Entries stay per-process: V8 emits different block granularity per
@@ -123,17 +189,32 @@ function mergeV8File(index, file) {
   }
 }
 
+function v8JsonFiles(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => name.endsWith('.json'));
+}
+
 // Merge every V8 coverage JSON in dir -> Map<absPath, ranges[][]> - one
 // inner array per process that loaded the file.
-export function v8CoverageIndex(dir) {
+export function v8CoverageIndex(dir, wanted = null) {
   const index = new Map();
-  if (!existsSync(dir)) return index;
-  for (const name of readdirSync(dir)) {
-    if (name.endsWith('.json')) {
-      mergeV8File(index, path.join(dir, name));
-    }
+  for (const name of v8JsonFiles(dir)) {
+    mergeV8File(index, path.join(dir, name), wanted);
   }
   return index;
+}
+
+// Cheap structural check for the skip-cleanly contract: artifact files
+// exist (no parsing). Producers always emit entries, so file presence is
+// a faithful proxy for the old non-empty-map check.
+export function coverageArtifactPresent(root) {
+  if (coverageJsonFiles(root).length > 0) return true;
+  const configured = gateConfig(root).diffCoverage?.v8Dir;
+  const v8Dir = path.join(
+    root,
+    configured ?? path.join('coverage', 'v8-scripts'),
+  );
+  return v8JsonFiles(v8Dir).length > 0;
 }
 
 function lineStartOffsets(text) {
@@ -215,4 +296,19 @@ function mergeEntryHits(hits, text, starts, ranges) {
     hits.exec.add(line + 1);
     if (range.count > 0) hits.covered.add(line + 1);
   }
+}
+
+// V8 index -> Map<repoRel, summary> for files inside root. V8 has no
+// branch data, so every summary carries branches: null. `wanted` (Set of
+// repo-rel paths) limits the expensive per-line scan to changed files.
+export function v8Summaries(root, index, wanted = null) {
+  const summaries = new Map();
+  for (const [abs, entries] of index) {
+    const rel = path.relative(root, abs).split(path.sep).join('/');
+    if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) continue;
+    if (wanted !== null && !wanted.has(rel)) continue;
+    if (!existsSync(abs)) continue;
+    summaries.set(rel, summarizeHits(v8FileHits(abs, entries)));
+  }
+  return summaries;
 }
