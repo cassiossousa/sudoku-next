@@ -25,6 +25,7 @@
       "suites": {
         "all": [
           "check-standards-drift",
+          "check-failure-masking",
           "lint",
           "prettier:check",
           "tsc",
@@ -33,6 +34,7 @@
         ],
         "push": [
           "check-standards-drift",
+          "check-failure-masking",
           "lint",
           "prettier:check",
           "tsc",

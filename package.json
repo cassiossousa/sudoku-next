@@ -9,6 +9,7 @@
   "homepage": "https://sudoku-next-neon.vercel.app/",
   "scripts": {
     "build": "next build",
+    "check-failure-masking": "node scripts/check-failure-masking.mjs",
     "check-standards-drift": "node .standards/sync/sync-standards.mjs check",
     "dev": "next dev",
     "lint": "eslint .",
