@@ -11,9 +11,9 @@ technologies:
   - Tailwind
   - Jest
 summary:
-  - Advanced Sudoku web application with two solving algorithms
-  - Implements single-guess and backtracking solvers with step tracking
-  - Type-safe architecture with comprehensive test coverage
+  - "Sudoku web app: Next.js, TypeScript, Tailwind"
+  - "Constraint-propagation solver (single-guess, human techniques) plus backtracking, with step tracking"
+  - "Pencil marks, difficulty selection, and seeded puzzle generation"
 highlights:
   - Constraint-propagation solver with human techniques and backtracking
   - Solver step tracking and visualization
@@ -25,7 +25,7 @@ highlights:
 
 # Sudoku Next
 
-A sophisticated Sudoku web application built with Next.js and TypeScript, featuring advanced solving algorithms and a clean, interactive interface.
+Sudoku web app built with Next.js and TypeScript: constraint-propagation and backtracking solvers, seeded puzzle generation.
 
 ## Overview
 
